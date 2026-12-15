@@ -74,12 +74,12 @@ while true do
     until message ~= nil and type(message) == "table" and message["to"] == "speaker"
 
     local announcement = message["announcement"]
-    local type = announcement["type"]
+    local ann_type = announcement["type"]
 
-    if type == "safety" then
+    if ann_type == "safety" then
         play_audio(audios["ding"])
         play_audio(audios["safety"])
-    elseif type == "train" and is_platform(announcement["platform"]) then
+    elseif ann_type == "train" and is_platform(announcement["platform"]) then
         local platform = ("platform_%d"):format(announcement["platform"])
         local train_name = announcement["train"]:lower():gsub("%s", "-")
         if type(destinations[train_name]) == "string" then
