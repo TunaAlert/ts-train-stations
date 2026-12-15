@@ -34,6 +34,6 @@ while true do
             depart_timeout = nil
         end
     elseif evt[1] == "train_departure" then
-        depart_timeout = os.createTimer(config["depart_timeout"])
+        depart_timeout = os.startTimer(config["depart_timeout"])
     end
 end
