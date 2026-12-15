@@ -81,7 +81,7 @@ while true do
         play_audio(audios["safety"])
     elseif type == "train" and is_platform(announcement["platform"]) then
         local platform = ("platform_%d"):format(announcement["platform"])
-        local train_name = announcement["train"]
+        local train_name = announcement["train"]:lower():gsub("%s", "-")
         local destination = destinations[train_name]
         play_audio(audios["ding"])
         play_audio(audios["incoming_1"])
