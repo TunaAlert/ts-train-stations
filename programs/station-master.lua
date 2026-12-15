@@ -14,6 +14,7 @@ while true do
 
     if event[1] == "timer" then
         timer = nil
+        modem.transmit(1, 0, {to = "speaker", announcement = {type = "safety"}})
     else
         local train_name = event[3]
         modem.transmit(1, 0, {to = "station", train = train_name})
