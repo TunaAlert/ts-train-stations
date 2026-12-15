@@ -16,6 +16,8 @@ end
 
 local platform = config["platform"]
 
+modem.open(1)
+
 while true do
     local evt, side, channel, reply_channel, message
     repeat
