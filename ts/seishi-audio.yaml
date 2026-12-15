@@ -11,7 +11,7 @@ files:
   - programs/train-station/de/incoming_1.dfpwm
   - programs/train-station/de/incoming_2.dfpwm
   - programs/train-station/de/incoming_3.dfpwm
-  - programs/train-station/de/white_line.dfpwm
+  - programs/train-station/de/achtung.dfpwm
   - programs/train-station/de/puerto_liza.dfpwm
   - programs/train-station/de/selith.dfpwm
   - programs/train-station/de/spawn.dfpwm
