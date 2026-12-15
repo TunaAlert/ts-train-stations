@@ -13,6 +13,7 @@ audios:
   spawn: "/programs/train-station/de/spawn.dfpwm"
   wilhelmina: "/programs/train-station/de/wilhelmina.dfpwm"
   puerto-liza: "/programs/train-station/de/puerto-liza.dfpwm"
+  seishi: "/programs/train-station/de/seishi.dfpwm"
 destinations:
   s3: selith
   zoomer: wilhelmina

@@ -2,18 +2,19 @@ name: Audio files for Seishi Station
 description: Makes the audible announcement
 version: 0.1.0
 files:
-  - programs/train-station/seishi/1.dfpwm
-  - programs/train-station/seishi/2.dfpwm
-  - programs/train-station/seishi/3.dfpwm
-  - programs/train-station/seishi/4.dfpwm
-  - programs/train-station/seishi/104.dfpwm
-  - programs/train-station/seishi/ding.dfpwm
-  - programs/train-station/seishi/incoming_1.dfpwm
-  - programs/train-station/seishi/incoming_2.dfpwm
-  - programs/train-station/seishi/incoming_3.dfpwm
-  - programs/train-station/seishi/white_line.dfpwm
-  - programs/train-station/seishi/puerto_liza.dfpwm
-  - programs/train-station/seishi/selith.dfpwm
-  - programs/train-station/seishi/spawn.dfpwm
-  - programs/train-station/seishi/wilhelmina.dfpwm
+  - programs/train-station/de/1.dfpwm
+  - programs/train-station/de/2.dfpwm
+  - programs/train-station/de/3.dfpwm
+  - programs/train-station/de/4.dfpwm
+  - programs/train-station/de/104.dfpwm
+  - programs/train-station/de/ding.dfpwm
+  - programs/train-station/de/incoming_1.dfpwm
+  - programs/train-station/de/incoming_2.dfpwm
+  - programs/train-station/de/incoming_3.dfpwm
+  - programs/train-station/de/white_line.dfpwm
+  - programs/train-station/de/puerto_liza.dfpwm
+  - programs/train-station/de/selith.dfpwm
+  - programs/train-station/de/spawn.dfpwm
+  - programs/train-station/de/wilhelmina.dfpwm
+  - programs/train-station/de/seishi.dfpwm
   - .data/speaker-system/master.yaml
