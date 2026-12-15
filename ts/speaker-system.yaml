@@ -3,20 +3,6 @@ description: Makes the audible announcement
 version: 0.1.0
 files:
   - programs/speaker-system.lua
-  - programs/train-station/seishi/1.dfpwm
-  - programs/train-station/seishi/2.dfpwm
-  - programs/train-station/seishi/3.dfpwm
-  - programs/train-station/seishi/4.dfpwm
-  - programs/train-station/seishi/104.dfpwm
-  - programs/train-station/seishi/ding.dfpwm
-  - programs/train-station/seishi/incoming_1.dfpwm
-  - programs/train-station/seishi/incoming_2.dfpwm
-  - programs/train-station/seishi/incoming_3.dfpwm
-  - programs/train-station/seishi/white_line.dfpwm
-  - programs/train-station/seishi/puerto_liza.dfpwm
-  - programs/train-station/seishi/selith.dfpwm
-  - programs/train-station/seishi/spawn.dfpwm
-  - programs/train-station/seishi/wilhelmina.dfpwm
 dependencies:
   - program: yaml
     version: 0.1.1

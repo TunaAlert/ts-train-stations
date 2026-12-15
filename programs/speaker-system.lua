@@ -3,10 +3,14 @@ local yaml = require("/programs/api/yaml")
 
 local network_modem = peripheral.wrap("bottom")
 
+local master_config_path = "/.data/speaker-system/master.yaml"
 local config_path = "/.data/speaker-system/config.yaml"
+local master_config = yaml.load(master_config_path)
 local config = yaml.load(config_path)
-if config == nil then
-    config = {
+
+local terminate = false
+if master_config == nil then
+    master_config = {
         audios = {
             ding = "/programs/train-station/STATIONNAME/ding.dfpwm",
             safety = "/programs/train-station/STATIONNAME/white_line.dfpwm",
@@ -24,18 +28,29 @@ if config == nil then
             train_1 = "destination_1",
             train_2 = "destination_2",
             train_3 = "destination_3"
-        },
+        }
+    }
+    yaml.save(master_config, master_config_path)
+    shell.run("edit " .. master_config_path)
+    terminate = true
+end
+if config == nil then
+    master_config = {
         platforms = {
             0
         }
     }
     yaml.save(config, config_path)
     shell.run("edit " .. config_path)
-    os.exit()
+    terminate = true
 end
 
-local audios = config["audios"]
-local destinations = config["destinations"]
+if terminate then
+    return
+end
+
+local audios = master_config["audios"]
+local destinations = master_config["destinations"]
 local platforms = config["platforms"]
 
 local function play_audio(file)

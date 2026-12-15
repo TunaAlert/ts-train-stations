@@ -1,0 +1,20 @@
+audios:
+  ding: "/programs/train-station/seishi/ding.dfpwm"
+  safety: "/programs/train-station/seishi/white_line.dfpwm"
+  incoming_1: "/programs/train-station/seishi/incoming_1.dfpwm"
+  incoming_2: "/programs/train-station/seishi/incoming_2.dfpwm"
+  incoming_3: "/programs/train-station/seishi/incoming_3.dfpwm"
+  platform_1: "/programs/train-station/seishi/1.dfpwm"
+  platform_2: "/programs/train-station/seishi/2.dfpwm"
+  platform_3: "/programs/train-station/seishi/3.dfpwm"
+  platform_4: "/programs/train-station/seishi/4.dfpwm"
+  platform_104: "/programs/train-station/seishi/104.dfpwm"
+  selith: "/programs/train-station/seishi/selith.dfpwm"
+  wilhelmina: "/programs/train-station/seishi/wilhelmina.dfpwm"
+  wilhelmina: "/programs/train-station/seishi/wilhelmina.dfpwm"
+  puerto-liza: "/programs/train-station/seishi/puerto_liza.dfpwm"
+destinations:
+  s3: selith
+  zoomer: wilhelmina
+  liza-blue: spawn
+  liza-black: puerto-liza
