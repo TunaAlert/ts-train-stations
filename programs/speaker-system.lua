@@ -29,7 +29,7 @@ if config == nil then
             0
         }
     }
-    yaml.save(config_path, config)
+    yaml.save(config, config_path)
     shell.run("edit " .. config_path)
     os.exit()
 end

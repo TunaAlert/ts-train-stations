@@ -9,7 +9,7 @@ if config == nil then
     config = {
         platform = 0
     }
-    yaml.save(config_path, config)
+    yaml.save(config, config_path)
     shell.run("edit " .. config_path)
     os.exit()
 end
