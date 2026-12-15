@@ -95,7 +95,15 @@ local function is_platform(platform)
     return false
 end
 
+local function stop_audio()
+    local speakers = {peripheral.find("speaker")}
+    for i, speaker in pairs(speakers) do
+        speaker.stop()
+    end
+end
+
 network_modem.open(1)
+stop_audio()
 
 while true do
     local evt, side, channel, reply_channel, message
@@ -106,10 +114,13 @@ while true do
     local announcement = message["announcement"]
     local ann_type = announcement["type"]
 
+    stop_audio()
+
     if ann_type == "safety" then
         play_audio(audios["ding"])
         play_audio(audios["safety"])
         sleep(0.05)
+        stop_audio()
     elseif ann_type == "train" and is_platform(announcement["platform"]) then
         local platform = ("platform_%d"):format(announcement["platform"])
         local train_name = announcement["train"]:lower():gsub("%s", "-")
@@ -123,6 +134,7 @@ while true do
                 play_audio(audios[destination])
                 play_audio(audios["incoming_3"])
                 sleep(0.05)
+                stop_audio()
             else
                 print("unknown audio "..destination)
             end
