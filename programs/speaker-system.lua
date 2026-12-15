@@ -53,21 +53,33 @@ local audios = master_config["audios"]
 local destinations = master_config["destinations"]
 local platforms = config["platforms"]
 
+local function make_speaker_stream(speaker)
+    return function(buffer)
+        while not speaker.playAudio(buffer) do
+            os.pullEvent("speaker_audio_empty")
+        end
+        return true
+    end
+end
+
+
 local function play_audio(file)
     local decoder = dfpwm.make_decoder()
     local speakers = {peripheral.find("speaker")}
+    local streams = {}
+    for i, speaker in pairs(speakers) do
+        streams[#streams+1] = make_speaker_stream(speaker)
+    end
     for chunk in io.lines(file, 16*1024) do
         local buffer = decoder(chunk)
         local next_chunk
-        repeat
-            next_chunk = true
-            for i, speaker in pairs(speakers) do
-                next_chunk = speaker.playAudio(buffer) and next_chunk
+        parallel.waitForAll(function (spawn)
+            for i, stream in pairs(streams) do
+                spawn(function ()
+                    stream(buffer)
+                end)
             end
-            if not next_chunk then
-                os.pullEvent("speaker_audio_empty")
-            end
-        until next_chunk
+        end)
     end
 end
 
