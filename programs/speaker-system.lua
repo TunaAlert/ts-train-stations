@@ -82,13 +82,21 @@ while true do
     elseif type == "train" and is_platform(announcement["platform"]) then
         local platform = ("platform_%d"):format(announcement["platform"])
         local train_name = announcement["train"]:lower():gsub("%s", "-")
-        local destination = destinations[train_name]
-        play_audio(audios["ding"])
-        play_audio(audios["incoming_1"])
-        play_audio(audios[platform])
-        play_audio(audios["incoming_2"])
-        play_audio(audios[destination])
-        play_audio(audios["incoming_3"])
-        play_audio(audios["safety"])
+        if type(destinations[train_name]) == "string" then
+            local destination = destinations[train_name]:lower():gsub("%s", "-")
+            if type(audios[destination]) == "string" then
+                play_audio(audios["ding"])
+                play_audio(audios["incoming_1"])
+                play_audio(audios[platform])
+                play_audio(audios["incoming_2"])
+                play_audio(audios[destination])
+                play_audio(audios["incoming_3"])
+                play_audio(audios["safety"])
+            else
+                print("unknown audio "..destination)
+            end
+        else
+            print("unknown train "..train_name)
+        end
     end
 end
