@@ -25,6 +25,6 @@ while true do
     until message ~= nil and type(message) == "table" and message["to"] == "station"
 
     if not station.isTrainPresent() then
-        modem.transmit(1, 0, {to = "signal", train = modem["train"], platform = platform})
+        modem.transmit(1, 0, {to = "signal", train = message["train"], platform = platform})
     end
 end
