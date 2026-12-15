@@ -1,7 +1,7 @@
 local yaml = require("/programs/api/yaml")
 
 local modem = peripheral.find("modem")
-local station = peripheral.find("Create_Station")
+local stations = {peripheral.find("Create_Station")}
 
 local config_path = "/.data/station-checker/config.yaml"
 local config = yaml.load(config_path)
@@ -27,7 +27,11 @@ while true do
 
     if evt[1] == "modem_message" then
         local message = evt[5]
-        if depart_timeout == nil and message ~= nil and type(message) == "table" and message["to"] == "station" and not station.isTrainPresent() then
+        local is_free = true
+        for i, station in pairs(stations) do
+            is_free = is_free and not station.isTrainPresent()
+        end
+        if depart_timeout == nil and message ~= nil and type(message) == "table" and message["to"] == "station" and is_free then
             modem.transmit(1, 0, {to = "signal", train = message["train"], platform = platform})
         end
     elseif evt[1] == "timer" then
