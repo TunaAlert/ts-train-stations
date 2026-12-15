@@ -38,7 +38,7 @@ while true do
         depart_timeout = os.startTimer(config["depart_timeout"])
     elseif evt[1] == "train_imminent" then
         if config["check_imminent"] then
-            modem.transmit(1, 0, {to = "speaker", announcement = {type = "train", train = evt[4], platform = platform}})
+            modem.transmit(1, 0, {to = "speaker", announcement = {type = "train", train = evt[3], platform = platform}})
         end
     end
 end
