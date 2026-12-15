@@ -7,7 +7,8 @@ local config_path = "/.data/station-checker/config.yaml"
 local config = yaml.load(config_path)
 if config == nil then
     config = {
-        platform = 0
+        platform = 0,
+        depart_timeout = 5
     }
     yaml.save(config, config_path)
     shell.run("edit " .. config_path)
@@ -16,15 +17,23 @@ end
 
 local platform = config["platform"]
 
+local depart_timeout = nil
+
 modem.open(1)
 
 while true do
-    local evt, side, channel, reply_channel, message
-    repeat
-        evt, side, channel, reply_channel, message = os.pullEvent("modem_message")
-    until message ~= nil and type(message) == "table" and message["to"] == "station"
+    local evt = {os.pullEvent()}
 
-    if not station.isTrainPresent() then
-        modem.transmit(1, 0, {to = "signal", train = message["train"], platform = platform})
+    if evt[1] == "modem_message" then
+        local message = evt[5]
+        if depart_timeout == nil and message ~= nil and type(message) == "table" and message["to"] == "station" and not station.isTrainPresent() then
+            modem.transmit(1, 0, {to = "signal", train = message["train"], platform = platform})
+        end
+    elseif evt[1] == "timer" then
+        if evt[2] == depart_timeout then
+            depart_timeout = nil
+        end
+    elseif evt[1] == "train_departure" then
+        depart_timeout = os.createTimer(config["depart_timeout"])
     end
 end
