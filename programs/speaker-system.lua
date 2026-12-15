@@ -121,7 +121,6 @@ while true do
                 play_audio(audios["incoming_2"])
                 play_audio(audios[destination])
                 play_audio(audios["incoming_3"])
-                play_audio(audios["safety"])
             else
                 print("unknown audio "..destination)
             end
