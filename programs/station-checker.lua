@@ -8,7 +8,8 @@ local config = yaml.load(config_path)
 if config == nil then
     config = {
         platform = 0,
-        depart_timeout = 5
+        depart_timeout = 5,
+        check_imminent = false
     }
     yaml.save(config, config_path)
     shell.run("edit " .. config_path)
@@ -35,5 +36,9 @@ while true do
         end
     elseif evt[1] == "train_departure" then
         depart_timeout = os.startTimer(config["depart_timeout"])
+    elseif evt[1] == "train_imminent" then
+        if config["check_imminent"] then
+            modem.transmit(1, 0, {to = "speaker", announcement = {type = "train", train = evt[4], platform = platform}})
+        end
     end
 end
