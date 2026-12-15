@@ -10,7 +10,7 @@ audios:
   platform_4: "/programs/train-station/seishi/4.dfpwm"
   platform_104: "/programs/train-station/seishi/104.dfpwm"
   selith: "/programs/train-station/seishi/selith.dfpwm"
-  wilhelmina: "/programs/train-station/seishi/wilhelmina.dfpwm"
+  spawn: "/programs/train-station/seishi/spawn.dfpwm"
   wilhelmina: "/programs/train-station/seishi/wilhelmina.dfpwm"
   puerto-liza: "/programs/train-station/seishi/puerto_liza.dfpwm"
 destinations:
