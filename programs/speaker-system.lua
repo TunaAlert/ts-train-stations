@@ -120,7 +120,6 @@ while true do
         play_audio(audios["ding"])
         play_audio(audios["safety"])
         sleep(0.05)
-        stop_audio()
     elseif ann_type == "train" and is_platform(announcement["platform"]) then
         local platform = ("platform_%d"):format(announcement["platform"])
         local train_name = announcement["train"]:lower():gsub("%s", "-")
@@ -134,7 +133,6 @@ while true do
                 play_audio(audios[destination])
                 play_audio(audios["incoming_3"])
                 sleep(0.05)
-                stop_audio()
             else
                 print("unknown audio "..destination)
             end
