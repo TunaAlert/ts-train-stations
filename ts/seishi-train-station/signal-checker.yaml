@@ -1,0 +1,8 @@
+name: Announcement System part Signal
+description: Checks if the signal is red
+version: 0.1.0
+files:
+  - programs/signal-checker.lua
+dependencies:
+  - program: yaml
+    version: 0.1.1

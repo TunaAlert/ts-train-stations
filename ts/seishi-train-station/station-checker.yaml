@@ -1,0 +1,8 @@
+name: Announcement System part Station
+description: Checks if the station is free
+version: 0.1.0
+files:
+  - programs/station-checker.lua
+dependencies:
+  - program: yaml
+    version: 0.1.1
