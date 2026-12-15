@@ -62,6 +62,11 @@ local function make_speaker_stream(speaker)
     end
 end
 
+local function bind(fn, arg)
+    return function ()
+        fn(arg)
+    end
+end
 
 local function play_audio(file)
     local decoder = dfpwm.make_decoder()
@@ -73,13 +78,11 @@ local function play_audio(file)
     for chunk in io.lines(file, 16*1024) do
         local buffer = decoder(chunk)
         local next_chunk
-        parallel.waitForAll(function (spawn)
-            for i, stream in pairs(streams) do
-                spawn(function ()
-                    stream(buffer)
-                end)
-            end
-        end)
+        local buffer_streams = {}
+        for i, stream in pairs(streams) do
+            buffer_streams[#buffer_streams+1] = bind(stream, buffer)
+        end
+        parallel.waitForAll(table.unpack(buffer_streams))
     end
 end
 
