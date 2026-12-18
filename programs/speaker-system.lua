@@ -106,38 +106,46 @@ network_modem.open(1)
 stop_audio()
 
 while true do
-    local evt, side, channel, reply_channel, message
+    local timer = os.startTimer(300)
+
+    local event
     repeat
-        evt, side, channel, reply_channel, message = os.pullEvent("modem_message")
-    until message ~= nil and type(message) == "table" and message["to"] == "speaker"
+        event = {os.pullEvent()}
+    until event[1]
 
-    local announcement = message["announcement"]
-    local ann_type = announcement["type"]
-
-    stop_audio()
-
-    if ann_type == "safety" then
-        play_audio(audios["ding"])
-        play_audio(audios["safety"])
-        sleep(0.05)
-    elseif ann_type == "train" and is_platform(announcement["platform"]) then
-        local platform = ("platform_%d"):format(announcement["platform"])
-        local train_name = announcement["train"]:lower():gsub("%s", "-")
-        if type(destinations[train_name]) == "string" then
-            local destination = destinations[train_name]:lower():gsub("%s", "-")
-            if type(audios[destination]) == "string" then
-                play_audio(audios["ding"])
-                play_audio(audios["incoming_1"])
-                play_audio(audios[platform])
-                play_audio(audios["incoming_2"])
-                play_audio(audios[destination])
-                play_audio(audios["incoming_3"])
-                sleep(0.05)
-            else
-                print("unknown audio "..destination)
+    if event[1] == "modem_message" then
+        local message = event[5]
+        if message ~= nil and type(message) == "table" and message["to"] == "speaker" then
+            stop_audio()
+            os.cancelTimer(timer)
+            local announcement = message["announcement"]
+            if is_platform(announcement["platform"]) then
+                local platform = ("platform_%d"):format(announcement["platform"])
+                local train_name = announcement["train"]:lower():gsub("%s", "-")
+                if type(destinations[train_name]) == "string" then
+                    local destination = destinations[train_name]:lower():gsub("%s", "-")
+                    if type(audios[destination]) == "string" then
+                        play_audio(audios["ding"])
+                        play_audio(audios["incoming_1"])
+                        play_audio(audios[platform])
+                        play_audio(audios["incoming_2"])
+                        play_audio(audios[destination])
+                        play_audio(audios["incoming_3"])
+                        sleep(0.05)
+                    else
+                        print("unknown audio "..destination)
+                    end
+                else
+                    print("unknown train "..train_name)
+                end
             end
-        else
-            print("unknown train "..train_name)
+        end
+    elseif event[1] == "timer" then
+        if event[2] == timer then
+            stop_audio()
+            play_audio(audios["ding"])
+            play_audio(audios["safety"])
+            sleep(0.05)
         end
     end
 end

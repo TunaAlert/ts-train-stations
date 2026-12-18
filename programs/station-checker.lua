@@ -18,6 +18,15 @@ end
 
 local platform = config["platform"]
 
+local function is_train_approaching()
+    for i, station in pairs(stations) do
+        if station.isTrainEnroute() then
+            return true
+        end
+    end
+    return false
+end
+
 local depart_timeout = nil
 
 modem.open(1)
@@ -25,16 +34,7 @@ modem.open(1)
 while true do
     local evt = {os.pullEvent()}
 
-    if evt[1] == "modem_message" then
-        local message = evt[5]
-        local is_free = true
-        for i, station in pairs(stations) do
-            is_free = is_free and not station.isTrainPresent()
-        end
-        if depart_timeout == nil and message ~= nil and type(message) == "table" and message["to"] == "station" and is_free then
-            modem.transmit(1, 0, {to = "signal", train = message["train"], platform = platform})
-        end
-    elseif evt[1] == "timer" then
+    if evt[1] == "timer" then
         if evt[2] == depart_timeout then
             depart_timeout = nil
         end
@@ -42,7 +42,15 @@ while true do
         depart_timeout = os.startTimer(config["depart_timeout"])
     elseif evt[1] == "train_imminent" then
         if config["check_imminent"] then
-            modem.transmit(1, 0, {to = "speaker", announcement = {type = "train", train = evt[3], platform = platform}})
+            local train_name = evt[3]
+            modem.transmit(1, 0, {to = "speaker", announcement = {train = train_name, platform = platform}})
+        end
+    elseif evt[1] == "train_passing" then
+        if depart_timeout == nil then
+            local train_name = evt[3]
+            if is_train_approaching() then
+                modem.transmit(1, 0, {to = "speaker", announcement = {train = train_name, platform = platform}})
+            end
         end
     end
 end
