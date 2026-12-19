@@ -6,3 +6,5 @@ files:
 dependencies:
   - program: yaml
     version: 0.1.1
+  - program: json
+    version: 0.2.1

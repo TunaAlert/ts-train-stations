@@ -1,22 +1,139 @@
 local modem = peripheral.find("modem")
 
-local timer
+local term_width, term_height = term.getSize()
+local tab_panel = window.create(term.native(), 1, 1, term_width, 1)
+local log_panel = window.create(term.native(), 1, 2, term_width, term_height - 2)
+local cmd_panel = window.create(term.native(), 1, term_height, term_width, 1)
+
+local logs = {}
+local active_tab = 1
+local command = ""
+
+local function print_tab()
+    tab_panel.setBackground(colors.black)
+    tab_panel.clear()
+    tab_panel.setCursorPos(2, 1)
+    tab_panel.setForeground(colors.black)
+    for i, entry in pairs(logs) do
+        if i == active_tab then
+            tab_panel.setBackground(colors.white)
+        else
+            tab_panel.setBackground(colors.lightGray)
+        end
+        tab_panel.write(entry["name"])
+        tab_panel.setBackground(colors.black)
+        tab_panel.write(" ")
+    end
+end
+
+local function print_lines()
+    local s_w, s_h = log_panel.getSize()
+    local entry = logs[active_tab]
+    local sub_lines = table.sub(entry["lines"], entry["scroll"] + 1, entry["scroll"] + s_h)
+    log_panel.clear()
+    for i, line in pairs(sub_lines) do
+        log_panel.setCursorPos(1, s_h + 1 - i)
+        log_panel.write("[" .. line.type .. "](" .. os.date("%H:%M:%S", line.time) .. ")" .. line.text)
+    end
+end
+
+local function print_command()
+    cmd_panel.clear()
+    cmd_panel.setCursorPos(1, 1)
+    cmd_panel.write(command)
+end
+
+local function get_entry(channel)
+    for i, entry in pairs(logs) do
+        if entry["channel"] == channel then
+            return entry, i
+        end
+    end
+end
+
+local function execute_command()
+    modem.transmit(logs[active_tab]["channel"], os.getComputerID(), command)
+end
+
+local function modem_message(event)
+    local channel, reply_channel, message = table.unpack(event, 3, 5)
+    if channel == 1 then
+        if type(message) == "table" then
+            logs[#logs+1] = {
+                name = string(message["name"]),
+                channel = reply_channel,
+                scroll = 0,
+                lines = {}
+            }
+            table.sort(logs, function (a, b) return a["name"]:lower() < b["name"]:lower() end)
+            print_tab()
+            modem.transmit(reply_channel, os.getComputerID(), "registered")
+        end
+    elseif channel == os.getComputerID() then
+        if type(message) == "table" then
+            local entry, index = get_entry(reply_channel)
+            local lines = entry["lines"]
+            lines[#lines+1] = {
+                type = message["type"] or "info",
+                time = os.epoch("local"),
+                text = message["text"]
+            }
+            if active_tab == index then
+                if entry.scroll ~= 0 then
+                    entry.scroll = entry.scroll + 1
+                end
+            else
+                entry.scroll = 0
+            end
+        end
+    end
+end
+
+local function key(event)
+    local key = event[2]
+    if key == keys.backspace then
+        command = string.sub(command, 1, #command - 1)
+        print_command()
+    elseif key == keys.enter then
+        execute_command()
+        command = ""
+        print_command()
+    elseif key == keys.left then
+        active_tab = ((active_tab + #logs - 2) % #logs) + 1
+        print_tab()
+        print_lines()
+    elseif key == keys.right then
+        active_tab = (active_tab % #logs) + 1
+        print_tab()
+        print_lines()
+    elseif key == keys.up then
+        local entry = logs[active_tab]
+        entry["scroll"] = math.max(math.min(entry["scroll"] + 1, #entry["lines"]), 0)
+        print_lines()
+    elseif key == keys.down then
+        local entry = logs[active_tab]
+        entry["scroll"] = math.max(entry["scroll"] + 1, 0)
+        print_lines()
+    end
+end
+
+local function char(event)
+    command = command .. event[2]
+end
+
+term.clear()
+modem.open(1)
+modem.open(os.getComputerID())
 
 while true do
-    if timer == nil then
-        timer = os.startTimer(300)
+    local event = {os.pullEvent()}
+    
+    if event[1] == "modem_message" then
+        modem_message(event)
+    elseif event[1] == "key" then
+        key(event)
+    elseif event[1] == "char" then
+        char(event)
     end
 
-    local event
-    repeat
-        event = {os.pullEvent()}
-    until event[1] == "timer" and event[2] == timer or event[1] == "train_passing"
-
-    if event[1] == "timer" and timer ~= nil then
-        timer = nil
-        modem.transmit(1, 0, {to = "speaker", announcement = {type = "safety"}})
-    else
-        local train_name = event[3]
-        modem.transmit(1, 0, {to = "station", train = train_name})
-    end
 end
