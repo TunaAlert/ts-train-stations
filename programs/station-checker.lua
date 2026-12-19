@@ -71,7 +71,7 @@ wireless_modem.open(os.getComputerID())
 local evt
 repeat
     local timer = os.startTimer(1)
-    wireless_modem.transmit(1, os.getComputerID(), {name = string(platform)})
+    wireless_modem.transmit(1, os.getComputerID(), {name = tostring(platform)})
     evt = {os.pullEvent()}
     os.cancelTimer(timer)
 until evt[1] == "modem_message" and evt[5] == "registered"
@@ -95,7 +95,7 @@ while true do
             local station = peripheral.wrap(station_name)
             local from, to = get_station_direction(station)
             local train_name = evt[3]
-            wireless_modem.transmit(master_id, 1, {type="info", text=(train_name .. " incoming on platform " .. string(platform))})
+            wireless_modem.transmit(master_id, 1, {type="info", text=(train_name .. " incoming on platform " .. tostring(platform))})
             modem.transmit(1, 0, {to = "speaker", announcement = {train = train_name, platform = platform, from = from}})
         end
     elseif evt[1] == "train_passing" then
@@ -104,7 +104,7 @@ while true do
             local train_name = evt[3]
             local observer_direction = get_observer_direction(observer_name)
             if is_train_approaching(observer_direction) then
-                wireless_modem.transmit(master_id, 1, {type="info", text=(train_name .. " observed on platform " .. string(platform))})
+                wireless_modem.transmit(master_id, 1, {type="info", text=(train_name .. " observed on platform " .. tostring(platform))})
                 modem.transmit(1, 0, {to = "speaker", announcement = {train = train_name, platform = platform, from = observer_direction}})
             end
         end

@@ -59,9 +59,9 @@ local function modem_message(event)
     local channel, reply_channel, message = table.unpack(event, 3, 5)
     if channel == 1 then
         if type(message) == "table" then
-            local active_name = logs[active_tab] and logs[active_tab]["name"] or string(message["name"])
+            local active_name = logs[active_tab] and logs[active_tab]["name"] or tostring(message["name"])
             logs[#logs+1] = {
-                name = string(message["name"]),
+                name = tostring(message["name"]),
                 channel = reply_channel,
                 scroll = 0,
                 lines = {}
