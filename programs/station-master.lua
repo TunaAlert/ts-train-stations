@@ -59,6 +59,7 @@ local function modem_message(event)
     local channel, reply_channel, message = table.unpack(event, 3, 5)
     if channel == 1 then
         if type(message) == "table" then
+            local active_name = logs[active_tab] and logs[active_tab]["name"] or string(message["name"])
             logs[#logs+1] = {
                 name = string(message["name"]),
                 channel = reply_channel,
@@ -66,6 +67,11 @@ local function modem_message(event)
                 lines = {}
             }
             table.sort(logs, function (a, b) return a["name"]:lower() < b["name"]:lower() end)
+            for i, entry in pairs(t) do
+                if entry["name"] == active_name then
+                    active_tab = i
+                end
+            end
             print_tab()
             modem.transmit(reply_channel, os.getComputerID(), "registered")
         end
