@@ -10,18 +10,18 @@ local active_tab = 1
 local command = ""
 
 local function print_tab()
-    tab_panel.setBackground(colors.black)
+    tab_panel.setBackgroundColor(colors.black)
     tab_panel.clear()
     tab_panel.setCursorPos(2, 1)
-    tab_panel.setForeground(colors.black)
+    tab_panel.setTextColor(colors.black)
     for i, entry in pairs(logs) do
         if i == active_tab then
-            tab_panel.setBackground(colors.white)
+            tab_panel.setBackgroundColor(colors.white)
         else
-            tab_panel.setBackground(colors.lightGray)
+            tab_panel.setBackgroundColor(colors.lightGray)
         end
         tab_panel.write(entry["name"])
-        tab_panel.setBackground(colors.black)
+        tab_panel.setBackgroundColor(colors.black)
         tab_panel.write(" ")
     end
 end
