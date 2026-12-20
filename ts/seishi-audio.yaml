@@ -17,4 +17,5 @@ files:
   - programs/train-station/de/spawn.dfpwm
   - programs/train-station/de/wilhelmina.dfpwm
   - programs/train-station/de/seishi.dfpwm
-  - .data/speaker-system/master.yaml
+  - file: .data/speaker-system/seishi-master.yaml
+    as: .data/speaker-system/master.yaml
