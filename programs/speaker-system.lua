@@ -27,8 +27,10 @@ if master_config == nil then
         },
         destinations = {
             train_1 = "destination_1",
-            train_2 = "destination_2",
-            train_3 = "destination_3"
+            train_2 = {
+                east = "destination_2",
+                west = "destination_3"
+            }
         }
     }
     yaml.save(master_config, master_config_path)
