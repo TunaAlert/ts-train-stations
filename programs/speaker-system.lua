@@ -109,10 +109,10 @@ local function get_destination(train, from)
     if type(train_data) == "table" then
         local destination = train_data[from]
         if destination then
-            return destination:lower():gsub("%s", "-")
+            return destination:lower():gsub("%s", "-"):gsub("[^a-z-_]", "")
         end
     elseif type(train_data) == "string" then
-        return train_data:lower():gsub("%s", "-")
+        return train_data:lower():gsub("%s", "-"):gsub("[^a-z-_]", "")
     end
     return nil
 end
@@ -148,8 +148,8 @@ local function main_loop()
             local announcement = message["announcement"]
             if is_platform(announcement["platform"]) then
                 local platform = ("platform_%d"):format(announcement["platform"])
-                local train_name = announcement["train"]:lower():gsub("%s", "-")
-                local from = announcement["from"]:lower():gsub("%s", "-")
+                local train_name = announcement["train"]:lower():gsub("%s", "-"):gsub("[^a-z-_]", "")
+                local from = announcement["from"]:lower():gsub("%s", "-"):gsub("[^a-z-_]", "")
                 local destination = get_destination(train_name, from)
                 if destination then
                     if type(audios[destination]) == "string" then
