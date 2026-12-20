@@ -51,6 +51,22 @@ local function get_entry(channel)
     end
 end
 
+local function add_to_entry(entry, message)
+    local lines = entry["lines"]
+    lines[#lines+1] = {
+        type = message["type"] or "info",
+        time = os.epoch("local") / 1000,
+        text = message["text"]
+    }
+    if active_tab == index then
+        if entry.scroll ~= 0 then
+            entry.scroll = entry.scroll + 1
+        end
+    else
+        entry.scroll = 0
+    end
+end
+
 local function execute_command()
     modem.transmit(logs[active_tab]["channel"], os.getComputerID(), command)
 end
@@ -59,17 +75,20 @@ local function modem_message(event)
     local channel, reply_channel, message = table.unpack(event, 3, 5)
     if channel == 1 then
         if type(message) == "table" then
-            local active_name = logs[active_tab] and logs[active_tab]["name"] or tostring(message["name"])
-            logs[#logs+1] = {
-                name = tostring(message["name"]),
-                channel = reply_channel,
-                scroll = 0,
-                lines = {}
-            }
-            table.sort(logs, function (a, b) return a["name"]:lower() < b["name"]:lower() end)
-            for i, entry in pairs(logs) do
-                if entry["name"] == active_name then
-                    active_tab = i
+            local entry, index = get_entry(reply_channel)
+            if not entry then
+                local active_name = logs[active_tab] and logs[active_tab]["name"] or tostring(message["name"])
+                logs[#logs+1] = {
+                    name = tostring(message["name"]),
+                    channel = reply_channel,
+                    scroll = 0,
+                    lines = {}
+                }
+                table.sort(logs, function (a, b) return a["name"]:lower() < b["name"]:lower() end)
+                for i, entry in pairs(logs) do
+                    if entry["name"] == active_name then
+                        active_tab = i
+                    end
                 end
             end
             print_tab()
@@ -78,19 +97,7 @@ local function modem_message(event)
     elseif channel == os.getComputerID() then
         if type(message) == "table" then
             local entry, index = get_entry(reply_channel)
-            local lines = entry["lines"]
-            lines[#lines+1] = {
-                type = message["type"] or "info",
-                time = os.epoch("local"),
-                text = message["text"]
-            }
-            if active_tab == index then
-                if entry.scroll ~= 0 then
-                    entry.scroll = entry.scroll + 1
-                end
-            else
-                entry.scroll = 0
-            end
+            add_to_entry(entry, message)
         end
     end
 end
