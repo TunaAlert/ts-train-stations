@@ -129,7 +129,7 @@ local function key(event)
         print_lines()
     elseif key == keys.down then
         local entry = logs[active_tab]
-        entry["scroll"] = math.max(entry["scroll"] + 1, 0)
+        entry["scroll"] = math.max(entry["scroll"] - 1, 0)
         print_lines()
     end
 end
