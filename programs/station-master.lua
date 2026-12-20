@@ -203,7 +203,7 @@ sleep(0.05)
 
 modem.transmit(1, os.getComputerID(), "register")
 
-while true do
+local function main_loop()
     local event = {os.pullEvent()}
     
     if event[1] == "modem_message" then
@@ -213,5 +213,12 @@ while true do
     elseif event[1] == "char" then
         char(event)
     end
+end
 
+while true do
+    local status, err = pcall(main_loop)
+    if not status then
+        local err_str = type(err) == "string" and err or json.encode(err)
+        add_to_entry(master_entry, {type="error", text=err_str})
+    end
 end

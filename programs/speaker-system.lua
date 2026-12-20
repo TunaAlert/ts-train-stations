@@ -134,7 +134,7 @@ end
 network_modem.open(1)
 stop_audio()
 
-while true do
+local function main_loop()
     local timer = os.startTimer(300)
 
     local event = {os.pullEvent()}
@@ -178,5 +178,13 @@ while true do
             safey_announcement()
             sleep(0.05)
         end
+    end
+end
+
+while true do
+    local status, err = pcall(main_loop)
+    if not status then
+        local err_str = type(err) == "string" and err or json.encode(err)
+        print(err_str)
     end
 end
