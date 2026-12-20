@@ -33,7 +33,7 @@ local function print_lines()
     log_panel.clear()
     for i, line in pairs(sub_lines) do
         log_panel.setCursorPos(1, s_h + 1 - i)
-        log_panel.write("[" .. line.type .. "](" .. os.date("%H:%M:%S", line.time) .. ")" .. line.text)
+        log_panel.write("[" .. line.type .. "](" .. os.date("%H:%M:%S", line.time) .. ") " .. line.text)
     end
 end
 
@@ -94,6 +94,8 @@ local function modem_message(event)
             local entry, index = get_entry(reply_channel)
             if not entry then
                 create_entry(reply_channel, message)
+            else
+                add_to_entry(entry, {type="info", text="connected to master"})
             end
             print_tab()
             modem.transmit(reply_channel, os.getComputerID(), "registered")
@@ -141,6 +143,8 @@ end
 term.clear()
 modem.open(1)
 modem.open(os.getComputerID())
+
+modem.transmit(1, os.getComputerID(), "register")
 
 while true do
     local event = {os.pullEvent()}

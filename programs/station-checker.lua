@@ -67,6 +67,7 @@ local master_id = 0
 
 modem.open(os.getComputerID())
 wireless_modem.open(os.getComputerID())
+wireless_modem.open(1)
 
 local evt
 repeat
@@ -77,8 +78,6 @@ repeat
 until evt[1] == "modem_message" and evt[5] == "registered"
 
 master_id = evt[4]
-
-wireless_modem.transmit(master_id, os.getComputerID(), {type="info", text="connected to master"})
 
 while true do
     evt = {os.pullEvent()}
@@ -109,9 +108,13 @@ while true do
             end
         end
     elseif evt[1] == "modem_message" then
+        local message = evt[5]
         if evt[2] == peripheral.getName(modem) then
-            wireless_modem.transmit(master_id, os.getComputerID(), evt[5])
+            wireless_modem.transmit(master_id, os.getComputerID(), message)
         elseif evt[2] == peripheral.getName(wireless_modem) then
+            if message == "register" then
+                wireless_modem.transmit(1, os.getComputerID(), {name = tostring(platform)})
+            end
             --TODO: commands
         end
     end
