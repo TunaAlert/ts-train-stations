@@ -51,6 +51,7 @@ local function print_command()
     cmd_panel.clear()
     cmd_panel.setCursorPos(1, 1)
     cmd_panel.write(command)
+    cmd_panel.setCursorBlink(true)
 end
 
 local function get_entry_by_channel(channel)
