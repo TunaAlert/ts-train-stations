@@ -29,10 +29,10 @@ end
 local function print_lines()
     local s_w, s_h = log_panel.getSize()
     local entry = logs[active_tab]
-    local sub_lines = {table.unpack(entry["lines"], math.max(entry["scroll"] + 1, 1), math.min(entry["scroll"] + s_h, #entry["lines"]))}
+    local sub_lines = {table.unpack(entry["lines"], math.max(#entry["lines"] - entry["scroll"] - s_h + 1, 1), math.max(#entry["lines"] - entry["scroll"], 1))}
     log_panel.clear()
     for i, line in pairs(sub_lines) do
-        log_panel.setCursorPos(1, s_h + 1 - i)
+        log_panel.setCursorPos(1, i)
         log_panel.write("[" .. line.type .. "](" .. os.date("%H:%M:%S", line.time) .. ") " .. line.text)
     end
 end
