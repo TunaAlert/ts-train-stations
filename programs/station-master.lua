@@ -51,6 +51,22 @@ local function get_entry(channel)
     end
 end
 
+local function create_entry(channel, message)
+    local active_name = logs[active_tab] and logs[active_tab]["name"] or tostring(message["name"])
+    logs[#logs+1] = {
+        name = tostring(message["name"]),
+        channel = channel,
+        scroll = 0,
+        lines = {}
+    }
+    table.sort(logs, function (a, b) return a["name"]:lower() < b["name"]:lower() end)
+    for i, entry in pairs(logs) do
+        if entry["name"] == active_name then
+            active_tab = i
+        end
+    end
+end
+
 local function add_to_entry(entry, message)
     local lines = entry["lines"]
     lines[#lines+1] = {
@@ -77,19 +93,7 @@ local function modem_message(event)
         if type(message) == "table" then
             local entry, index = get_entry(reply_channel)
             if not entry then
-                local active_name = logs[active_tab] and logs[active_tab]["name"] or tostring(message["name"])
-                logs[#logs+1] = {
-                    name = tostring(message["name"]),
-                    channel = reply_channel,
-                    scroll = 0,
-                    lines = {}
-                }
-                table.sort(logs, function (a, b) return a["name"]:lower() < b["name"]:lower() end)
-                for i, entry in pairs(logs) do
-                    if entry["name"] == active_name then
-                        active_tab = i
-                    end
-                end
+                create_entry(reply_channel, message)
             end
             print_tab()
             modem.transmit(reply_channel, os.getComputerID(), "registered")
