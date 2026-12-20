@@ -52,8 +52,8 @@ local function get_entry(channel)
 end
 
 local function entry_comparator(a, b)
-    local number_a = tonumber(a)
-    local number_b = tonumber(b)
+    local number_a = tonumber(a["name"])
+    local number_b = tonumber(b["name"])
     if number_a ~= nil and number_b ~= nil then
         return number_a < number_b
     else
