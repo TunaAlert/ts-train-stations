@@ -130,6 +130,7 @@ local function execute_command()
     end
     if cmd[1] == "clear" then
         logs[active_tab].lines = {}
+        logs[active_tab].scroll = 0
         print_lines()
     elseif cmd[1] == "remote" then
         if #cmd >= 3 then
