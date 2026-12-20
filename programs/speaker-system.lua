@@ -137,10 +137,7 @@ stop_audio()
 while true do
     local timer = os.startTimer(300)
 
-    local event
-    repeat
-        event = {os.pullEvent()}
-    until event[1]
+    local event = {os.pullEvent()}
 
     if event[1] == "modem_message" then
         local source = event[4]
