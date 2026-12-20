@@ -123,6 +123,9 @@ end
 
 while true do
     local status, err = pcall(main_loop)
+    if err == "Terminate" then
+        return
+    end
     if not status then
         local err_str = type(err) == "string" and err or json.encode(err)
         wireless_modem.transmit(master_id, os.getComputerID(), {type="error", text=err_str})

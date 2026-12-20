@@ -226,6 +226,9 @@ end
 
 while true do
     local status, err = pcall(main_loop)
+    if err == "Terminate" then
+        return
+    end
     if not status then
         local err_str = type(err) == "string" and err or json.encode(err)
         add_to_entry(master_entry, {type="error", text=err_str})
