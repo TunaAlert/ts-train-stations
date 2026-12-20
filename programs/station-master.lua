@@ -94,9 +94,8 @@ local function modem_message(event)
             local entry, index = get_entry(reply_channel)
             if not entry then
                 create_entry(reply_channel, message)
-            else
-                add_to_entry(entry, {type="info", text="connected to master"})
             end
+            add_to_entry(entry, {type="info", text="connected to master"})
             print_tab()
             modem.transmit(reply_channel, os.getComputerID(), "registered")
         end
