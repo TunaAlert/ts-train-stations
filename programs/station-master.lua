@@ -51,6 +51,16 @@ local function get_entry(channel)
     end
 end
 
+local function entry_comparator(a, b)
+    local number_a = tonumber(a)
+    local number_b = tonumber(b)
+    if number_a ~= nil and number_b ~= nil then
+        return number_a < number_b
+    else
+        return a["name"]:lower() < b["name"]:lower()
+    end
+end
+
 local function create_entry(channel, message)
     local active_name = logs[active_tab] and logs[active_tab]["name"] or tostring(message["name"])
     logs[#logs+1] = {
@@ -59,7 +69,7 @@ local function create_entry(channel, message)
         scroll = 0,
         lines = {}
     }
-    table.sort(logs, function (a, b) return a["name"]:lower() < b["name"]:lower() end)
+    table.sort(logs, entry_comparator)
     for i, entry in pairs(logs) do
         if entry["name"] == active_name then
             active_tab = i
