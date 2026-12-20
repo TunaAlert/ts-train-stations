@@ -5,7 +5,15 @@ local tab_panel = window.create(term.native(), 1, 1, term_width, 1)
 local log_panel = window.create(term.native(), 1, 2, term_width, term_height - 2)
 local cmd_panel = window.create(term.native(), 1, term_height, term_width, 1)
 
-local logs = {}
+local master_entry = {
+    name = "Master",
+    channel = os.getComputerID(),
+    scroll = 0,
+    lines = {}
+}
+local logs = {
+    master_entry
+}
 local active_tab = 1
 local command = ""
 
@@ -43,9 +51,17 @@ local function print_command()
     cmd_panel.write(command)
 end
 
-local function get_entry(channel)
+local function get_entry_by_channel(channel)
     for i, entry in pairs(logs) do
         if entry["channel"] == channel then
+            return entry, i
+        end
+    end
+end
+
+local function get_entry_by_name(name)
+    for i, entry in pairs(logs) do
+        if entry["name"] == name then
             return entry, i
         end
     end
@@ -100,14 +116,31 @@ local function add_to_entry(entry, message)
 end
 
 local function execute_command()
-    modem.transmit(logs[active_tab]["channel"], os.getComputerID(), command)
+    local cmd = {}
+    for str in string.gmatch(command, "([^ ]+)") do
+        cmd[#cmd+1] = str
+    end
+    if cmd[1] == "clear" then
+        logs[active_tab].lines = {}
+    elseif cmd[1] == "remote" then
+        if #cmd >= 3 then
+            local entry = get_entry_by_name(cmd[2])
+            if entry then
+                modem.transmit(entry["channel"], os.getComputerID(), table.concat({table.unpack(cmd, 3)}, " "))
+            else
+                add_to_entry(master_entry, {type="error", text="No entry named " .. cmd[2]})
+            end
+        else
+            add_to_entry(master_entry, {type="error", text="usage: remote <name> <command>"})
+        end
+    end
 end
 
 local function modem_message(event)
     local channel, reply_channel, message = table.unpack(event, 3, 5)
     if channel == 1 then
         if type(message) == "table" then
-            local entry, index = get_entry(reply_channel)
+            local entry, index = get_entry_by_channel(reply_channel)
             if not entry then
                 entry, index = create_entry(reply_channel, message)
             end
@@ -120,7 +153,7 @@ local function modem_message(event)
         end
     elseif channel == os.getComputerID() then
         if type(message) == "table" then
-            local entry, index = get_entry(reply_channel)
+            local entry, index = get_entry_by_channel(reply_channel)
             add_to_entry(entry, message)
             if index == active_tab then
                 print_lines()
@@ -159,6 +192,7 @@ end
 
 local function char(event)
     command = command .. event[2]
+    print_command()
 end
 
 term.clear()
