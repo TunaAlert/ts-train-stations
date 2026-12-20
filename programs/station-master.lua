@@ -227,7 +227,7 @@ end
 
 while true do
     local status, err = pcall(main_loop)
-    if err == "Terminate" then
+    if err == "Terminated" then
         return
     end
     if not status then
