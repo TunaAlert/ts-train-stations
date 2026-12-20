@@ -19,3 +19,6 @@ files:
   - programs/train-station/de/seishi.dfpwm
   - file: .data/speaker-system/seishi-master.yaml
     as: .data/speaker-system/master.yaml
+dependencies:
+  - program: ts
+    version: 1.1.0
