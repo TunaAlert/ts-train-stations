@@ -39,7 +39,7 @@ end
 local platform = config["platform"]
 
 local function get_observer_direction(observer_name)
-    local observer_config = config[stations][observer_name]
+    local observer_config = config["observers"][observer_name]
     if observer_config then
         return observer_config["from"]
     end
@@ -47,7 +47,7 @@ end
 
 local function get_station_direction(station)
     local name = peripheral.getName(station)
-    local station_config = config[stations][name]
+    local station_config = config["stations"][name]
     if station_config then
         return station_config["from"], station_config["to"]
     end
@@ -67,8 +67,8 @@ local depart_timeout = nil
 local master_id = 0
 
 modem.open(os.getComputerID())
-wireless_modem.open(os.getComputerID())
 wireless_modem.open(1)
+wireless_modem.open(os.getComputerID())
 
 local evt
 repeat
