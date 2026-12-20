@@ -78,7 +78,7 @@ until evt[1] == "modem_message" and evt[5] == "registered"
 
 master_id = evt[4]
 
-wireless_modem.transmit(master_id, 1, {type="info", text="connected to master"})
+wireless_modem.transmit(master_id, os.getComputerID(), {type="info", text="connected to master"})
 
 while true do
     evt = {os.pullEvent()}
