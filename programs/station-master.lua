@@ -63,18 +63,20 @@ end
 
 local function create_entry(channel, message)
     local active_name = logs[active_tab] and logs[active_tab]["name"] or tostring(message["name"])
-    logs[#logs+1] = {
+    local entry = {
         name = tostring(message["name"]),
         channel = channel,
         scroll = 0,
         lines = {}
     }
+    logs[#logs+1] = entry
     table.sort(logs, entry_comparator)
-    for i, entry in pairs(logs) do
-        if entry["name"] == active_name then
+    for i, e in pairs(logs) do
+        if e["name"] == active_name then
             active_tab = i
         end
     end
+    return entry
 end
 
 local function add_to_entry(entry, message)
@@ -103,7 +105,7 @@ local function modem_message(event)
         if type(message) == "table" then
             local entry, index = get_entry(reply_channel)
             if not entry then
-                create_entry(reply_channel, message)
+                entry = create_entry(reply_channel, message)
             end
             add_to_entry(entry, {type="info", text="connected to master"})
             print_tab()
