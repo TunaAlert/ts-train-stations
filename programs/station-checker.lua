@@ -1,4 +1,5 @@
 local yaml = require("/programs/api/yaml")
+local json = require("/programs/api/json")
 
 local modem = peripheral.find("modem", function (name, modem) return not modem.isWireless() end)
 local wireless_modem = peripheral.find("modem", function (name, modem) return modem.isWireless() end)
@@ -79,7 +80,7 @@ until evt[1] == "modem_message" and evt[5] == "registered"
 
 master_id = evt[4]
 
-while true do
+local function main_loop()
     evt = {os.pullEvent()}
 
     if evt[1] == "timer" then
@@ -94,7 +95,7 @@ while true do
             local station = peripheral.wrap(station_name)
             local from, to = get_station_direction(station)
             local train_name = evt[3]
-            wireless_modem.transmit(master_id, 1, {type="info", text=(train_name .. " incoming on platform " .. tostring(platform))})
+            wireless_modem.transmit(master_id, os.getComputerID(), {type="info", text=(train_name .. " incoming on platform " .. tostring(platform))})
             modem.transmit(1, os.getComputerID(), {to = "speaker", announcement = {train = train_name, platform = platform, from = from}})
         end
     elseif evt[1] == "train_passing" then
@@ -103,7 +104,7 @@ while true do
             local train_name = evt[3]
             local observer_direction = get_observer_direction(observer_name)
             if is_train_approaching(observer_direction) then
-                wireless_modem.transmit(master_id, 1, {type="info", text=(train_name .. " observed on platform " .. tostring(platform))})
+                wireless_modem.transmit(master_id, os.getComputerID(), {type="info", text=(train_name .. " observed on platform " .. tostring(platform))})
                 modem.transmit(1, os.getComputerID(), {to = "speaker", announcement = {train = train_name, platform = platform, from = observer_direction}})
             end
         end
@@ -117,5 +118,13 @@ while true do
             end
             --TODO: commands
         end
+    end
+end
+
+while true do
+    local status, err = pcall(main_loop)
+    if not status then
+        local err_str = type(err) == "string" and err or json.encode(err)
+        wireless_modem.transmit(master_id, os.getComputerID(), {type="error", text=err_str})
     end
 end
