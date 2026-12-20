@@ -143,6 +143,8 @@ term.clear()
 modem.open(1)
 modem.open(os.getComputerID())
 
+sleep(0.05)
+
 modem.transmit(1, os.getComputerID(), "register")
 
 while true do
