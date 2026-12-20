@@ -1,3 +1,5 @@
+local json = require("/programs/api/json")
+
 local modem = peripheral.find("modem")
 
 local term_width, term_height = term.getSize()
@@ -106,6 +108,12 @@ local function add_to_entry(entry, message)
         time = os.epoch("local") / 1000,
         text = message["text"]
     }
+    local index = 0
+    for i, e in pairs(logs) do
+        if e == entry then
+            index = i
+        end
+    end
     if active_tab == index then
         if entry.scroll ~= 0 then
             entry.scroll = entry.scroll + 1
@@ -122,6 +130,7 @@ local function execute_command()
     end
     if cmd[1] == "clear" then
         logs[active_tab].lines = {}
+        print_lines()
     elseif cmd[1] == "remote" then
         if #cmd >= 3 then
             local entry = get_entry_by_name(cmd[2])
