@@ -67,7 +67,7 @@ local function modem_message(event)
                 lines = {}
             }
             table.sort(logs, function (a, b) return a["name"]:lower() < b["name"]:lower() end)
-            for i, entry in pairs(t) do
+            for i, entry in pairs(logs) do
                 if entry["name"] == active_name then
                     active_tab = i
                 end
